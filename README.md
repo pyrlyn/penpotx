@@ -22,6 +22,8 @@ Load a plugin in Penpot: run `pnpm --filter @penpotx/plugin-hello build && pnpm 
 
 Layout: `packages/ir` (the shared IR schema and `parseIr`), `packages/plugin-shell` (shared UI messaging, download helper, manifest schema, Vite configs), `apps/plugin-*` (one Penpot plugin each).
 
+Documentation: `docs/Home.md` (an Obsidian vault rooted at the repository).
+
 ## Claude Code plugin
 
 `apps/claude-code-plugin` is a Claude Code plugin whose `/penpotx:penpot [name or url ...]` skill opens Penpot, its docs, plugin hub and other Penpot pages in their own tabs of the Claude desktop app's built-in browser (usage and examples: `apps/claude-code-plugin/README.md`). Install it from this repository's marketplace:
