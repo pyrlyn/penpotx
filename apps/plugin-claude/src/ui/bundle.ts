@@ -5,12 +5,17 @@ const MAX_NAME_LENGTH = 60;
 
 /** Turns an untrusted Penpot name into one safe path segment: no separators, dots or control characters. */
 export function safeName(name: string, fallback: string): string {
-  const slug = name
+  let slug = name
     .normalize("NFKC")
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, "-")
-    .slice(0, MAX_NAME_LENGTH)
-    .replace(/^-+|-+$/g, "");
+    .replace(/[^\p{L}\p{N}]+/gu, "-");
+  if (slug.length > MAX_NAME_LENGTH) {
+    slug = slug.slice(0, MAX_NAME_LENGTH);
+    // Don't cut an astral character in half: a trailing high surrogate has lost its pair.
+    const last = slug.charCodeAt(slug.length - 1);
+    if (last >= 0xd800 && last <= 0xdbff) slug = slug.slice(0, -1);
+  }
+  slug = slug.replace(/^-+|-+$/g, "");
   return slug || fallback;
 }
 

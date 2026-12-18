@@ -3,6 +3,10 @@ import { describe, expect, it } from "vitest";
 import type { Bundle } from "../src/messages.ts";
 import { buildHandoffZip, handoffZipName, safeName } from "../src/ui/bundle.ts";
 
+/** True when the string has no unpaired surrogate (String.prototype.isWellFormed needs ES2024). */
+const wellFormed = (value: string) =>
+  !/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(value);
+
 const bytes = (...values: number[]) => new Uint8Array(values);
 
 const bundle: Bundle = {
@@ -85,5 +89,28 @@ describe("safeName", () => {
   it("names the ZIP after the file", () => {
     expect(handoffZipName("Shop App")).toBe("shop-app-claude-design.zip");
     expect(handoffZipName("/")).toBe("penpot-claude-design.zip");
+  });
+});
+
+describe("safeName length cap", () => {
+  it("does not split an astral character at the length cap", () => {
+    const name = safeName("a".repeat(59) + "𠀀b", "shape");
+    expect(wellFormed(name)).toBe(true);
+    expect(name).toBe("a".repeat(59));
+  });
+
+  it("keeps an astral character that ends exactly at the cap", () => {
+    const name = safeName("a".repeat(58) + "𠀀", "shape");
+    expect(name).toBe("a".repeat(58) + "𠀀");
+  });
+
+  it("writes well-formed ZIP entry names for such shapes", () => {
+    const zip = buildHandoffZip(
+      { ...bundle, images: [{ name: "a".repeat(59) + "𠀀", png: bytes(1) }] },
+      "",
+    );
+    const entries = Object.keys(unzipSync(zip));
+    expect(entries.every(wellFormed)).toBe(true);
+    expect(entries).toContain("selection/01-" + "a".repeat(59) + ".png");
   });
 });
