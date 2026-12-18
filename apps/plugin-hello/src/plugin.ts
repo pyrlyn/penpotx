@@ -8,6 +8,8 @@ function sendSelection(): void {
 }
 
 penpot.ui.onMessage<ToPlugin>((message) => {
+  // UI messages are untrusted: ignore anything that is not an object.
+  if (typeof message !== "object" || message === null) return;
   if (message.type === "ready") sendSelection();
 });
 penpot.on("selectionchange", sendSelection);
