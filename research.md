@@ -1,3 +1,12 @@
+---
+title: One IR powers three Penpot code emitters
+aliases:
+  - Research
+tags:
+  - penpotx
+  - research
+---
+
 # One IR powers three Penpot code emitters
 
 All sources were checked on 2026-10-20 unless a different date is given. Every fact carries its primary source inline. Facts backed only by secondary sources (blogs, forums, search snippets, third-party listings), and facts the researchers took from prior knowledge without re-checking them, are marked **unverified**. Sentences labelled *Inference* or *Recommendation* are this report's reasoning, not sourced facts.

@@ -1,0 +1,101 @@
+---
+title: Architecture
+tags:
+  - penpotx
+  - architecture
+---
+
+# Architecture
+
+## The two halves of a Penpot plugin
+
+Every plugin in `apps/plugin-*` is built as two separate outputs, because Penpot runs them in
+two different places ([[research]] describes the platform rules in detail):
+
+- **Plugin code** (`src/plugin.ts` → `dist/plugin.js`). Penpot evaluates it as one script in an
+  SES compartment that has the `penpot` global but no DOM. It must be a single self-contained
+  file with no `import`, `export` or split chunks, so it is built as an IIFE library
+  (`pluginCodeConfig` in [`packages/plugin-shell/src/vite.ts`](../packages/plugin-shell/src/vite.ts)).
+  It is typechecked without DOM types (`tsconfig.plugin.json` in each app).
+- **UI** (`index.html` + `src/ui/main.ts` → `dist/index.html` and assets). An iframe served from
+  the plugin's own host. It has the DOM, `Blob` and downloads, but no `penpot` object. Its build
+  uses relative asset URLs and its preview server sends CORS headers, because Penpot fetches the
+  manifest and code cross-origin (`pluginUiConfig`).
+
+The halves exchange messages. Plugin code calls `penpot.ui.sendMessage` and `penpot.ui.onMessage`;
+the UI uses `sendToPlugin` and `onPluginMessage` from
+[`packages/plugin-shell/src/ui.ts`](../packages/plugin-shell/src/ui.ts). `onPluginMessage` drops
+any message whose `event.source` is not `window.parent`, so other frames and extensions cannot
+post into the plugin UI. Each app declares its message types in `src/messages.ts`
+(`ToUi`, `ToPlugin`), imported by both halves.
+
+`public/manifest.json` (manifest version 2) names `plugin.js` as the code and lists the
+permissions. Each app has a test that validates its manifest against `manifestSchema` in
+[`packages/plugin-shell/src/manifest.ts`](../packages/plugin-shell/src/manifest.ts).
+
+## Data flow of the Claude Design handoff
+
+`apps/plugin-claude` is the only plugin that moves design data today.
+
+```mermaid
+sequenceDiagram
+    participant UI as UI iframe (src/ui/main.ts)
+    participant Code as Plugin code (src/plugin.ts)
+    participant Penpot as Penpot Plugin API
+    UI->>Code: { type: "ready" }
+    Code->>UI: { type: "selection", count }
+    Note over Code,Penpot: also sent on every "selectionchange"
+    UI->>Code: { type: "export" }
+    Code->>Penpot: collectBundle (src/collect.ts)
+    Penpot-->>Code: .penpot file, PNGs, HTML, CSS, token sets
+    Code->>UI: { type: "bundle", bundle } or { type: "error", message }
+    UI->>UI: buildHandoffZip (src/ui/bundle.ts), downloadBytes
+```
+
+1. `collectBundle` reads everything from Penpot in plugin code: the file exported with
+   `currentFile.export("penpot", "merge")` (linked libraries folded in), each selected shape as a
+   PNG at scale 2 (one export at a time), `generateMarkup` and `generateStyle` for the selection,
+   and the local token sets. With an empty selection the HTML and CSS are empty strings.
+2. The bundle, including its `Uint8Array` values, is sent to the UI with `penpot.ui.sendMessage`.
+3. The UI builds the ZIP with fflate and downloads it. File and shape names come from the Penpot
+   file and are treated as untrusted: `safeName` reduces each to one path segment of letters,
+   digits and hyphens, capped at 60 characters, and shape images are numbered so names stay
+   unique.
+
+The ZIP is uploaded to Claude Design by hand. The plugin does not talk to claude.ai or to the
+Claude API.
+
+## The IR
+
+[`packages/ir`](../packages/ir) defines the intermediate representation that the planned
+adapters and emitters meet at, as zod schemas with inferred TypeScript types, and `parseIr`,
+which validates untrusted input into an IR document. See [[IR]].
+
+The IR records design intent (explicit flex and grid layout, sizing, token and component
+references) instead of how one target renders it; [[research]] gives the reasoning.
+
+## Planned pipeline
+
+The following is the design in [AGENTS.md](../AGENTS.md), [plan.md](../plan.md) and [[research]].
+Only the IR box exists in code.
+
+```mermaid
+flowchart LR
+    api["Penpot Plugin API<br/>(plugin code, T3)"] --> ir["Shared IR<br/>packages/ir"]
+    binfile[".penpot binfile v3 JSON<br/>(CLI, roadmap)"] --> ir
+    model["Claude API output<br/>(T8)"] --> ir
+    ir --> slint["Slint emitter (T4)"]
+    ir --> swiftui["SwiftUI emitter (T5)"]
+    ir --> winui["WinUI 3 XAML emitter (T6)"]
+    ir --> board["New Penpot board (T8)"]
+```
+
+Design rules that the repository already fixes for this pipeline ([AGENTS.md](../AGENTS.md)):
+
+- Emitters are pure and return files plus fidelity warnings. A lossy property is never dropped
+  silently, and every emitter change ships with a snapshot test of generated output.
+- Model output, plugin messages and `.penpot` files are untrusted. They are validated against
+  the IR schema, and SVG is sanitized before anything is written back to Penpot.
+- An Anthropic API key never goes into plugin code or a URL, and claude.ai is never automated.
+- Code is never copied from GPL or AGPL sources; [[research]] lists which projects may be
+  ported and which may only be studied.
