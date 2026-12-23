@@ -137,3 +137,59 @@ describe("parseIr rejects malformed documents", () => {
     expect(issuesOf(doc)).toEqual([`: More than ${String(IR_LIMITS.maxNodes)} nodes`]);
   });
 });
+
+describe("parseIr keeps __proto__ keys in records", () => {
+  const own = (value: object, key: string) =>
+    Object.getOwnPropertyDescriptor(value, key)?.value as unknown;
+
+  it("keeps a __proto__ token property and checks that its token exists", () => {
+    const doc = JSON.parse(
+      '{"version":1,"nodes":[{"id":"a","kind":"rect","x":0,"y":0,"width":1,"height":1,' +
+        '"tokens":{"__proto__":"color.missing"}}]}',
+    );
+    expect(issuesOf(doc)).toEqual(["nodes.0.tokens.__proto__: Unknown token color.missing"]);
+  });
+
+  it("keeps a known __proto__ token property in the parsed node", () => {
+    const doc = JSON.parse(
+      '{"version":1,"nodes":[{"id":"g","kind":"group","x":0,"y":0,"width":1,"height":1,' +
+        '"children":[{"id":"a","kind":"rect","x":0,"y":0,"width":1,"height":1,' +
+        '"tokens":{"__proto__":"color.p","fill":"color.p"}}]}],' +
+        '"tokenSets":[{"name":"s","tokens":' +
+        '[{"name":"color.p","type":"color","value":"#ffffff"}]}]}',
+    );
+    const result = parseIr(doc);
+    if (!result.success) throw new Error(JSON.stringify(result.issues));
+    const group = result.data.nodes[0]!;
+    if (group.kind !== "group") throw new Error("expected a group");
+    const tokens = group.children[0]!.tokens;
+    expect(own(tokens, "__proto__")).toBe("color.p");
+    expect(tokens.fill).toBe("color.p");
+    expect(Object.getPrototypeOf(tokens)).toBe(Object.prototype);
+  });
+
+  it("validates the value of a __proto__ token property", () => {
+    const doc = JSON.parse(
+      '{"version":1,"nodes":[{"id":"a","kind":"rect","x":0,"y":0,"width":1,"height":1,' +
+        '"tokens":{"__proto__":"{bad}"}}]}',
+    );
+    expect(issuesOf(doc)).toEqual([expect.stringContaining("nodes.0.tokens.__proto__")]);
+  });
+
+  it("keeps and validates a __proto__ variant property", () => {
+    const kept = parseIr(
+      JSON.parse(
+        '{"version":1,"nodes":[{"id":"a","kind":"rect","x":0,"y":0,"width":1,"height":1}],' +
+          '"components":[{"id":"c","name":"n","variant":{"__proto__":"hover"}}]}',
+      ),
+    );
+    if (!kept.success) throw new Error(JSON.stringify(kept.issues));
+    expect(own(kept.data.components[0]!.variant, "__proto__")).toBe("hover");
+
+    const bad = JSON.parse(
+      '{"version":1,"nodes":[{"id":"a","kind":"rect","x":0,"y":0,"width":1,"height":1}],' +
+        '"components":[{"id":"c","name":"n","variant":{"__proto__":5}}]}',
+    );
+    expect(issuesOf(bad)).toEqual([expect.stringContaining("components.0.variant.__proto__")]);
+  });
+});

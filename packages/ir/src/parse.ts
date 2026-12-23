@@ -1,4 +1,5 @@
-import { irDocument, type IrDocument, type IrNode } from "./schema.ts";
+import { z } from "zod";
+import { irDocument, tokenName, type IrDocument, type IrNode } from "./schema.ts";
 
 export const IR_LIMITS = { maxNodes: 10_000, maxDepth: 64 } as const;
 
@@ -98,6 +99,80 @@ function checkReferences(document: IrDocument): IrIssue[] {
   return issues;
 }
 
+const PROTO_KEY = "__proto__";
+/** Component variant keys and values are labels (see "component" in the schema). */
+const variantLabel = z.string().max(256);
+
+/** The own "__proto__" entry of a record, which zod drops from its output without validating it. */
+function protoEntry(record: unknown): { present: boolean; value: unknown } {
+  if (typeof record !== "object" || record === null) return { present: false, value: undefined };
+  const descriptor = Object.getOwnPropertyDescriptor(record, PROTO_KEY);
+  if (!descriptor || !("value" in descriptor)) return { present: false, value: undefined };
+  return { present: true, value: descriptor.value };
+}
+
+function field(value: unknown, key: string): unknown {
+  return typeof value === "object" && value !== null
+    ? (value as Record<string, unknown>)[key]
+    : undefined;
+}
+
+/**
+ * Restores "__proto__" record keys that zod strips: validates each value with the record's value
+ * schema and defines it as an own property, so reference checks and emitters see it.
+ */
+function restoreProtoKeys(input: unknown, document: IrDocument): IrIssue[] {
+  const issues: IrIssue[] = [];
+  const restore = (
+    source: unknown,
+    target: Record<string, string>,
+    schema: z.ZodType<string, string>,
+    path: PropertyKey[],
+  ) => {
+    const entry = protoEntry(source);
+    if (!entry.present) return;
+    const checked = schema.safeParse(entry.value);
+    if (!checked.success) {
+      for (const issue of checked.error.issues) {
+        issues.push({ path, message: issue.message });
+      }
+      return;
+    }
+    Object.defineProperty(target, PROTO_KEY, {
+      value: checked.data,
+      enumerable: true,
+      writable: true,
+      configurable: true,
+    });
+  };
+
+  const visitInput = (rawNodes: unknown, nodes: IrNode[], path: PropertyKey[]) => {
+    if (!Array.isArray(rawNodes)) return;
+    nodes.forEach((node, index) => {
+      const raw = rawNodes[index];
+      const nodePath = [...path, index];
+      restore(field(raw, "tokens"), node.tokens, tokenName, [...nodePath, "tokens", PROTO_KEY]);
+      if (node.kind === "board" || node.kind === "group") {
+        visitInput(field(raw, "children"), node.children, [...nodePath, "children"]);
+      }
+    });
+  };
+  visitInput(field(input, "nodes"), document.nodes, ["nodes"]);
+
+  const rawComponents = field(input, "components");
+  if (Array.isArray(rawComponents)) {
+    document.components.forEach((component, index) => {
+      restore(field(rawComponents[index], "variant"), component.variant, variantLabel, [
+        "components",
+        index,
+        "variant",
+        PROTO_KEY,
+      ]);
+    });
+  }
+  return issues;
+}
+
 /** Validates untrusted input (model output, binfile JSON, fixtures) into an IR document. */
 export function parseIr(input: unknown): IrParseResult {
   const tooBig = checkSize(input);
@@ -110,6 +185,8 @@ export function parseIr(input: unknown): IrParseResult {
       issues: parsed.error.issues.map((issue) => ({ path: issue.path, message: issue.message })),
     };
   }
+  const protoIssues = restoreProtoKeys(input, parsed.data);
+  if (protoIssues.length > 0) return { success: false, issues: protoIssues };
   const issues = checkReferences(parsed.data);
   return issues.length > 0 ? { success: false, issues } : { success: true, data: parsed.data };
 }

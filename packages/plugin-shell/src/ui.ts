@@ -16,6 +16,8 @@ export function onPluginMessage<T>(
 ): () => void {
   const listener = (event: MessageEvent): void => {
     if (event.source !== win.parent) return;
+    // Every plugin message is an object; null, undefined or a primitive would crash handlers.
+    if (typeof event.data !== "object" || event.data === null) return;
     handler(event.data as T);
   };
   win.addEventListener("message", listener);

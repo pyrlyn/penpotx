@@ -71,3 +71,15 @@ describe("downloadBytes", () => {
     ).toThrow(/empty file name/);
   });
 });
+
+describe("onPluginMessage ignores malformed payloads", () => {
+  it.each([null, undefined, "ready", 42])("ignores a non-object payload %j", (data) => {
+    const { win, parent, dispatch } = fakeWindow();
+    const handler = (message: { type: string }) => {
+      // Callers switch on message.type, which throws for null or undefined.
+      if (message.type === "selection") return;
+    };
+    onPluginMessage(handler, win);
+    expect(() => dispatch(data, parent)).not.toThrow();
+  });
+});
