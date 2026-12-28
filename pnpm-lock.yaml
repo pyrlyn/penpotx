@@ -185,6 +185,8 @@ importers:
         specifier: 5.0.5
         version: 5.0.5(@types/node@26.6.5)(vite@8.3.4(@types/node@26.6.5))
 
+  apps/claude-code-plugin: {}
+
   apps/plugin-claude:
     dependencies:
       '@penpotx/plugin-shell':
@@ -195,8 +197,8 @@ importers:
         version: 0.8.3
     devDependencies:
       '@penpot/plugin-types':
-        specifier: 1.5.0
-        version: 1.5.0
+        specifier: 1.7.0
+        version: 1.7.0
 
   apps/plugin-hello:
     dependencies:
@@ -205,8 +207,8 @@ importers:
         version: link:../../packages/plugin-shell
     devDependencies:
       '@penpot/plugin-types':
-        specifier: 1.5.0
-        version: 1.5.0
+        specifier: 1.7.0
+        version: 1.7.0
 
   packages/ir:
     dependencies:
@@ -482,8 +484,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@penpot/plugin-types@1.5.0':
-    resolution: {integrity: sha512-hFk4Rx66rLaSUWoN6bhxXkDI2ymwKg9xokdslvZvXM5MSmEmfhsJKUMwtuzgYWljbbfaQhK+DjK8g8yVbbavtA==}
+  '@penpot/plugin-types@1.7.0':
+    resolution: {integrity: sha512-2NLqTzsKlNkNfdwGP4Dp40G8zBUbOhj/uk2ba2xtQitNZrp+SehR1+2YnHYwgqjl9JY/1QQL1oY+kC2gbHa1Pw==}
 
   '@rolldown/binding-android-arm-eabi@1.2.14':
     resolution: {integrity: sha512-aWR+XKH9+rW7m5fWq/5360J3mHycrx/o6xZM2DQFdJnTMdyP7/WzxPjhtLbVWdKo2y612/4U1bWqb3HQhiF7vg==}
@@ -1150,7 +1152,7 @@ snapshots:
   '@oxlint/binding-win32-x64-msvc@1.89.0':
     optional: true
 
-  '@penpot/plugin-types@1.5.0': {}
+  '@penpot/plugin-types@1.7.0': {}
 
   '@rolldown/binding-android-arm-eabi@1.2.14':
     optional: true
