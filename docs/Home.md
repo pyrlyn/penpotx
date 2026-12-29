@@ -43,3 +43,7 @@ These stay plain GitHub Markdown and are linked as files.
 - [Claude Code plugin README](../apps/claude-code-plugin/README.md): install and use of the
   `/penpotx:penpot` skill.
 - [Brand README](../brand/README.md): logo files and usage rules.
+
+## Reviews
+
+- [[2026-12-27-review-notes|Review notes (Dec 27)]]: remarks from the third review pass.
