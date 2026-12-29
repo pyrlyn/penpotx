@@ -3,6 +3,6 @@ min_version = "2026.12.15"
 [tools]
 node = "26.15.1"
 "npm:agent-browser" = "0.39.2" # browser automation CLI for agents: Drive Penpot and the plugins in a real browser.
-"npm:agent-device" = "0.21.31" # device/app automation CLI for agents (Callstack): Launch and drive the planned Electron desktop shell.
+"npm:agent-device" = "0.22.8" # device/app automation CLI for agents (Callstack): Launch and drive the planned Electron desktop shell.
 # The registry backend (aqua) ships the native binary; `npm:pnpm` 12 leaves a placeholder script.
 pnpm = "12.15.0"
