@@ -13,6 +13,6 @@
     "fflate": "0.8.4"
   },
   "devDependencies": {
-    "@penpot/plugin-types": "1.5.0"
+    "@penpot/plugin-types": "1.7.0"
   }
 }
