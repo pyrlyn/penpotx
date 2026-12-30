@@ -24,8 +24,9 @@ jobs:
   website:
     permissions:
       contents: read
+      actions: read # Verify exact uploaded Pages artifact
       pages: write
       id-token: write
       pull-requests: write
-    uses: pyrlyn/ci/.github/workflows/website.yml@c6817e4a5f30443c31cdaeedc6411803959a1a04
+    uses: pyrlyn/ci/.github/workflows/website.yml@cc00b38f204943e2aaff146b58edff2a9ddea223
     secrets: inherit
