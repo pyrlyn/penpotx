@@ -6,13 +6,17 @@ export type CollectApi = Pick<
   "currentFile" | "selection" | "generateMarkup" | "generateStyle" | "library"
 >;
 
+// "merge" folds linked libraries into the file, so Claude Design gets one self-contained file.
+// plugin-types 1.6 renamed it to "merge-libraries", which Penpot before 2.19 rejects; newer
+// versions still accept "merge", so the old value works in all of them.
+const MERGE_LIBRARIES = "merge" as string as "merge-libraries";
+
 export async function collectBundle(api: CollectApi): Promise<Bundle> {
   const file = api.currentFile;
   if (!file) throw new Error("No file is open.");
   const shapes = api.selection;
 
-  // "merge" folds linked libraries into the file, so Claude Design gets one self-contained file.
-  const penpot = await file.export("penpot", "merge");
+  const penpot = await file.export("penpot", MERGE_LIBRARIES);
 
   // One export at a time: each holds a rendered image in memory until it is sent to the UI.
   const images: ShapeImage[] = [];
