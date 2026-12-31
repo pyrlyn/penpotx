@@ -15,17 +15,17 @@ there.
 
 | Tool | Version | Pinned in |
 | --- | --- | --- |
-| mise | 2026.11.14 or later | `mise.toml` (`min_version`) |
-| Node.js | 26.12.1 | `mise.toml` (`engines.node` in `package.json` requires 26.12.0 or later) |
+| mise | 2026.12.15 or later | `mise.toml` (`min_version`) |
+| Node.js | 26.15.1 | `mise.toml` (`engines.node` in `package.json` requires 26.12.0 or later) |
 | pnpm | 12.15.0 | `mise.toml`, `packageManager` in `package.json` |
-| TypeScript | 7.0.2 | root `package.json` |
-| Vite | 8.3.4 | root `package.json` |
+| TypeScript | 7.1.2 | root `package.json` |
+| Vite | 8.4.5 | root `package.json` |
 | Vitest | 5.0.5 | root `package.json` |
-| oxlint | 1.89.0 | root `package.json` |
-| oxfmt | 0.74.0 | root `package.json` |
+| oxlint | 1.99.0 | root `package.json` |
+| oxfmt | 0.84.0 | root `package.json` |
 
 `mise.toml` also installs two automation CLIs for driving Penpot and the plugins in a real
-browser or app: `agent-browser` 0.39.2 and `agent-device` 0.21.31.
+browser or app: `agent-browser` 0.45.1 and `agent-device` 0.22.8.
 
 ## Setup
 
@@ -80,6 +80,18 @@ also requests every Penpot page URL named by the skill and expects a status belo
 
 ## Continuous integration
 
-The repository has no CI workflow. `pnpm check` and `pnpm build` are run locally.
+[`ci.yml`](../.github/workflows/ci.yml) runs on every push to `main` and on pull requests:
+
+- `check` installs Node.js and pnpm with the versions in [`mise.toml`](../mise.toml), then runs
+  `pnpm install --frozen-lockfile`, `pnpm check` and `pnpm build`.
+- `workflows` checks that the committed workflows are what [`ci/cue`](../ci/cue) generates.
+
+A pull request starts CI once, when it is opened or marked ready for review. Drafts and later
+pushes start nothing: comment `/ci` on the pull request to run CI for its last commit.
+
+`ci.yml` and `ci-command.yml` are generated with [pyrlyn/ci](https://github.com/pyrlyn/ci). Edit
+[`ci/cue/ci.cue`](../ci/cue/ci.cue), never the YAML, then run `bash ci/cue/gen.sh` (it needs mise).
+`website.yml` is written by hand.
+
 [roadmap.md](../roadmap.md) plans per-target validation in CI once the emitters exist.
 Dependency updates come from Renovate ([`renovate.json`](../renovate.json)).
