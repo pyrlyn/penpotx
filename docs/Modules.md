@@ -78,13 +78,16 @@ The Claude Design handoff plugin. It exports a ZIP for manual upload to Claude D
   and `ToPlugin` messages.
 - [`src/ui/bundle.ts`](../apps/plugin-claude/src/ui/bundle.ts): `safeName`, `handoffZipName`,
   `handoffFiles`, `buildHandoffZip`.
+- [`src/ui/receive.ts`](../apps/plugin-claude/src/ui/receive.ts): `parseToUi` checks the fields
+  of a message from the plugin code before the UI uses them.
 - [`src/ui/main.ts`](../apps/plugin-claude/src/ui/main.ts): the prompt field, the export button
-  and status output.
+  and status output. Every end of an export, failed or not, enables the button again.
 - [`public/manifest.json`](../apps/plugin-claude/public/manifest.json): permissions
   `content:read`, `library:read`, `allow:downloads`.
 - Preview port: 4411.
 - Tests: [`test/`](../apps/plugin-claude/test) covers the ZIP entries and name sanitizing,
-  `collectBundle` against a fake API, and the manifest.
+  `collectBundle` against a fake API, the UI against a fake page (a download, a failing ZIP or
+  download, malformed messages), and the manifest.
 - Depends on: `@penpotx/plugin-shell`, `fflate`; `@penpot/plugin-types` for types.
 
 ## apps/claude-code-plugin (`@penpotx/claude-code-plugin`)
