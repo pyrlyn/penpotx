@@ -12,6 +12,7 @@ Map of the notes in this vault. The vault root is the repository root; notes liv
 ## Start here
 
 - [[Overview]]: what penpotx is, what works today and what is planned.
+- [[remaining-work|Remaining work]]: what is left to do, by priority, with links to the task cards.
 - [[Usage]]: loading the Penpot plugins, exporting a Claude Design bundle, the Claude Code skill
   and the IR parser.
 
