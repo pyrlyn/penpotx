@@ -1,6 +1,7 @@
 import { downloadBytes, onPluginMessage, sendToPlugin } from "@penpotx/plugin-shell/ui";
-import type { ToPlugin, ToUi } from "../messages.ts";
+import type { Bundle, ToPlugin } from "../messages.ts";
 import { buildHandoffZip, handoffZipName } from "./bundle.ts";
+import { parseToUi } from "./receive.ts";
 
 function element<T extends HTMLElement>(selector: string): T {
   const found = document.querySelector<T>(selector);
@@ -18,8 +19,23 @@ function finish(text: string): void {
   button.disabled = false;
 }
 
-onPluginMessage<ToUi>((message) => {
-  switch (message.type) {
+function download(bundle: Bundle): void {
+  try {
+    downloadBytes(
+      buildHandoffZip(bundle, prompt.value),
+      handoffZipName(bundle.fileName),
+      "application/zip",
+    );
+  } catch (error) {
+    finish(`Export failed: ${error instanceof Error ? error.message : String(error)}`);
+    return;
+  }
+  finish("Downloaded. Upload the ZIP's files to Claude Design.");
+}
+
+onPluginMessage<unknown>((data) => {
+  const message = parseToUi(data);
+  switch (message?.type) {
     case "selection":
       selection.textContent =
         message.count === 0
@@ -27,12 +43,7 @@ onPluginMessage<ToUi>((message) => {
           : `Selected: ${String(message.count)}`;
       break;
     case "bundle":
-      downloadBytes(
-        buildHandoffZip(message.bundle, prompt.value),
-        handoffZipName(message.bundle.fileName),
-        "application/zip",
-      );
-      finish("Downloaded. Upload the ZIP's files to Claude Design.");
+      download(message.bundle);
       break;
     case "error":
       finish(`Export failed: ${message.message}`);

@@ -26,6 +26,18 @@ or the canonical policy is unavailable for a policy-sensitive change, ask the ma
 
 `AGENTS.md`/`CLAUDE.md` above this repo apply too; on conflict ask the creator.
 
+## CI workflows
+
+The project-specific CUE definitions are in `ci/cue` and use [pyrlyn/ci](https://github.com/pyrlyn/ci).
+Follow the [CUE-generated CI profile](https://github.com/pyrlyn/.github/blob/main/docs/profiles/ci-cue.md).
+Use these actual generator commands:
+
+```bash
+bash ci/cue/gen.sh         # write the workflows
+bash ci/cue/gen.sh check   # what CI checks
+bash ci/cue/gen.sh update  # take the newest pyrlyn/ci, then write them
+```
+
 ## Documentation
 
 The repository root is the Obsidian vault (`.obsidian/`); notes live in `docs/` and start

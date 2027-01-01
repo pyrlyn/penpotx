@@ -57,10 +57,12 @@ sequenceDiagram
    PNG at scale 2 (one export at a time), `generateMarkup` and `generateStyle` for the selection,
    and the local token sets. With an empty selection the HTML and CSS are empty strings.
 2. The bundle, including its `Uint8Array` values, is sent to the UI with `penpot.ui.sendMessage`.
+   The UI checks the fields of every message (`parseToUi`) before it uses them.
 3. The UI builds the ZIP with fflate and downloads it. File and shape names come from the Penpot
    file and are treated as untrusted: `safeName` reduces each to one path segment of letters,
    digits and hyphens, capped at 60 characters, and shape images are numbered so names stay
-   unique.
+   unique. An error in the bundle, the ZIP or the download is shown in the panel, and the export
+   button works again.
 
 The ZIP is uploaded to Claude Design by hand. The plugin does not talk to claude.ai or to the
 Claude API.

@@ -40,7 +40,8 @@ that a plugin built on the shell loads in Penpot.
 1. Optionally select the shapes to hand over. The panel shows the selection count, or says that
    the bundle will carry the whole file only.
 2. Type a prompt (optional).
-3. Press the export button. The plugin downloads `<file name>-claude-design.zip`.
+3. Press the export button. The plugin downloads `<file name>-claude-design.zip`. If it fails, the
+   panel shows "Export failed:" with the reason and the button can be pressed again.
 4. Upload the files in the ZIP to a Claude Design project by hand and use `prompt.md` as the
    request. The plugin does not contact Claude.
 
