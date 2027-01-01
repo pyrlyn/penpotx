@@ -18,6 +18,8 @@ flowchart TD
     claude --> fflate["fflate"]
     shell --> zod["zod"]
     ir["packages/ir"] --> zod
+    adapter["packages/adapter-plugin-api"] --> ir
+    adapter --> zod
     ccp["apps/claude-code-plugin"]
 ```
 
@@ -36,7 +38,25 @@ The shared intermediate representation. Reference: [[IR]].
   fixtures in [`test/fixtures`](../packages/ir/test/fixtures) (a flex login card and a grid
   gallery).
 - Depends on: `zod`.
-- No other package imports it yet.
+- Used by: `packages/adapter-plugin-api`.
+
+## packages/adapter-plugin-api (`@penpotx/adapter-plugin-api`)
+
+Reads Penpot shapes through the Plugin API into an IR document. Data flow and rules:
+[[Architecture#From Penpot shapes to the IR]]. It has two entry points:
+
+| Import | Runs in | Contents |
+| --- | --- | --- |
+| `@penpotx/adapter-plugin-api` | Plugin code | `readDesign(api, shapes?)`, `sendDesign(ui, design)` and the types `Design`, `DesignAsset`, `DesignWarning`, `DesignMessage`. Imports only types, so it adds no dependency to the bundle. |
+| `@penpotx/adapter-plugin-api/message` | UI | `parseDesignMessage(message)`: validates the message, the IR document and the asset bytes. |
+
+- Sources: [`src/design.ts`](../packages/adapter-plugin-api/src/design.ts) walks the shapes;
+  `style.ts`, `layout.ts`, `text.ts`, `path.ts` and `reader.ts` read one part each.
+- A plugin needs the permissions `content:read` and `library:read`.
+- Tests: [`test/`](../packages/adapter-plugin-api/test) reads two fixture files (a flex login card
+  and a grid gallery) from a structural fake of the API and snapshots the validated IR and the
+  warnings.
+- Depends on: `@penpotx/ir`, `zod`; `@penpot/plugin-types` for types.
 
 ## packages/plugin-shell (`@penpotx/plugin-shell`)
 

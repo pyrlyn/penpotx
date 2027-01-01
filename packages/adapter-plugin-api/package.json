@@ -1,0 +1,20 @@
+{
+  "name": "@penpotx/adapter-plugin-api",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./message": "./src/message.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@penpotx/ir": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@penpot/plugin-types": "1.7.0"
+  }
+}
