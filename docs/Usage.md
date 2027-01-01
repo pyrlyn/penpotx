@@ -7,28 +7,36 @@ tags:
 
 # Usage
 
-Nothing is published yet: the plugins are built from this repository and served locally. Set up
-the toolchain first ([[Build]]).
+There is no release yet. The plugins install from the project website, which carries the last
+build of `main`, or from your own computer.
 
-## Loading a plugin in Penpot
+## Installing a plugin in Penpot
 
-1. Build and serve the plugin:
+In Penpot open the Plugin Manager (Ctrl+Alt+P, ⌘⌥P on macOS) and install one of these manifest
+URLs:
 
-   ```sh
-   pnpm --filter @penpotx/plugin-hello build
-   pnpm --filter @penpotx/plugin-hello preview
-   ```
+| Plugin | From the website | From your computer |
+| --- | --- | --- |
+| `plugin-claude` | `https://penpotx.pyrlyn.dev/plugins/claude/manifest.json` | `http://localhost:4400/claude/manifest.json` |
+| `plugin-hello` | `https://penpotx.pyrlyn.dev/plugins/hello/manifest.json` | `http://localhost:4400/hello/manifest.json` |
 
-   For the Claude plugin use `@penpotx/plugin-claude` in both commands.
-2. In Penpot open the Plugin Manager (Ctrl+Alt+P, ⌘⌥P on macOS).
-3. Install the manifest URL: `http://localhost:4410/manifest.json` for `plugin-hello`,
-   `http://localhost:4411/manifest.json` for `plugin-claude`.
+The website needs no set-up. For your own computer, set up the toolchain ([[Build]]), then build
+and serve all plugins with one command:
+
+```sh
+pnpm serve
+```
+
+`pnpm serve --https` serves them over https, with `https://` in the URLs above. It needs a
+certificate that the browser trusts: run `mkcert -install` once before, which adds a certificate
+authority of your own to the trust store of your system. `--port <number>` picks another port.
+Only your own computer can reach the server.
 
 > [!warning]
-> Chrome asks whether the Penpot site may access the local network. Allow it, or the install
+> For plugins from your computer, Chrome asks whether the Penpot site may access the local network. Allow it, or the install
 > fails with "The plugin doesn't exist or the URL is not correct". The Claude desktop app's
 > built-in browser blocks requests from a Penpot site to local addresses, so plugins served from
-> `localhost` cannot be installed there ([done.md](../done.md), [plan.md](../plan.md) T10).
+> `localhost` cannot be installed there ([done.md](../done.md)). Use the website there.
 
 ## plugin-hello
 
@@ -102,5 +110,5 @@ Larger examples are the fixtures in [`packages/ir/test/fixtures`](../packages/ir
 
 ## Configuration
 
-There is no configuration file. The only settings are the preview ports, fixed in each plugin's
-`vite.config.ts`.
+There is no configuration file. The only settings are the options of `pnpm serve` and the preview
+ports, fixed in each plugin's `vite.config.ts`.

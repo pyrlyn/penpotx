@@ -24,6 +24,7 @@ What exists in the repository today:
 | --- | --- | --- |
 | Shared IR schema and `parseIr` | [`packages/ir`](../packages/ir) | Done (task T2). See [[IR]]. |
 | Plugin shell: UI messaging, download helper, manifest schema, Vite configs | [`packages/plugin-shell`](../packages/plugin-shell) | Done (task T1). |
+| One command to serve the plugins locally, and their copy on the website | [`packages/plugin-host`](../packages/plugin-host) | Code and tests are in the repository; [plan.md](../plan.md) lists task T10 as in progress. |
 | Empty plugin that proves the shell loads in Penpot | [`apps/plugin-hello`](../apps/plugin-hello) | Done (task T1). |
 | Claude Design handoff plugin (ZIP export) | [`apps/plugin-claude`](../apps/plugin-claude) | Code and tests are in the repository; [plan.md](../plan.md) lists task T7 as in progress. |
 | Claude Code plugin with the `/penpotx:penpot` skill | [`apps/claude-code-plugin`](../apps/claude-code-plugin) | Code and tests are in the repository; [plan.md](../plan.md) lists task T9 as in progress. |
@@ -34,8 +35,6 @@ What is planned and has no code yet ([plan.md](../plan.md), [roadmap.md](../road
 - T4, T5, T6: the Slint, SwiftUI and WinUI 3 XAML emitters and their plugins.
 - T8: redesign with Claude through the Claude Messages API, with output constrained to the IR
   schema.
-- T10: one command to serve the plugins locally (http or https) and publishing them to GitHub
-  Pages.
 - Roadmap: a `.penpot` binfile adapter and CLI, an Electron desktop app, per-target validation in
   CI, and a live Slint preview.
 

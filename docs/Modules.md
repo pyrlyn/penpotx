@@ -15,6 +15,7 @@ TypeScript sources directly (`exports` points at `src/*.ts`); there is no librar
 flowchart TD
     hello["apps/plugin-hello"] --> shell["packages/plugin-shell"]
     claude["apps/plugin-claude"] --> shell
+    host["packages/plugin-host"] --> shell
     claude --> fflate["fflate"]
     shell --> zod["zod"]
     ir["packages/ir"] --> zod
@@ -72,6 +73,23 @@ What every Penpot plugin in the workspace shares. It has three entry points:
   unsubscribe, the download helper, the manifest schema, and a real Vite build asserting that
   `plugin.js` is the only output and contains no `import` or `export`.
 - Depends on: `zod`; `vite` as a peer dependency.
+
+## packages/plugin-host (`@penpotx/plugin-host`)
+
+Serves the built plugins, from `localhost` or as a part of the website.
+
+- [`src/cli.ts`](../packages/plugin-host/src/cli.ts): `serve [--https] [--port <number>]`, behind
+  `pnpm serve`, and `collect <folder>`, used by the website build.
+- [`src/collect.ts`](../packages/plugin-host/src/collect.ts): `collectPlugins` copies the build of
+  every `apps/plugin-*` to one folder each, after it has checked the manifest and its files.
+- [`src/serve.ts`](../packages/plugin-host/src/serve.ts): `servePlugins` starts Vite's preview
+  server on that folder, with CORS headers.
+- [`src/certificate.ts`](../packages/plugin-host/src/certificate.ts): `localCertificate` asks
+  mkcert for a certificate for `localhost`.
+- Tests: [`test/host.test.ts`](../packages/plugin-host/test/host.test.ts) builds every plugin and
+  loads it over http, over https and from a folder inside a website, as Penpot does. It makes its
+  https certificate with `openssl`.
+- Depends on: `@penpotx/plugin-shell`; `vite` as a peer dependency.
 
 ## apps/plugin-hello (`@penpotx/plugin-hello`)
 

@@ -1,0 +1,15 @@
+{
+  "name": "@penpotx/plugin-host",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@penpotx/plugin-shell": "workspace:*"
+  },
+  "peerDependencies": {
+    "vite": "8.4.5"
+  }
+}
