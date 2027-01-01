@@ -37,21 +37,24 @@ const solid = ({ fills }: IrTextRun): Extract<IrPaint, { type: "solid" }> | unde
 function markdown(run: IrTextRun): string {
   const paint = solid(run)!;
   const mark = (text: string): string => {
-    const [, before, words, after] = /^(\s*)([^]*?)(\s*)$/.exec(text)!;
+    const words = text.trim();
     if (words === "") return text;
-    let marked = words!.replace(/[!-/:-@[-`{-~]/g, "\\$&");
+    const before = text.slice(0, text.indexOf(words));
+    const after = text.slice(before.length + words.length);
+    let marked = words.replace(/[!-/:-@[-`{-~]/g, "\\$&");
     if (run.fontWeight >= BOLD) marked = `**${marked}**`;
     if (run.fontStyle === "italic") marked = `_${marked}_`;
     if (run.textDecoration === "line-through") marked = `~~${marked}~~`;
     if (run.textDecoration === "underline") marked = `<u>${marked}</u>`;
     // Around every run, so that no marker touches a letter of the next one.
-    return `${before!}<font color="${color(paint.color, paint.opacity)}">${marked}</font>${after!}`;
+    return `${before}<font color="${color(paint.color, paint.opacity)}">${marked}</font>${after}`;
   };
   return shown(run).split("\n").map(mark).join("  \n");
 }
 
 /** Markdown drops spaces at the start of a line and joins empty lines. */
-const fitsMarkdown = (text: string): boolean => !/(^|\n)[^\S\n]|\n\n|\n$/.test(text);
+const fitsMarkdown = (text: string): boolean =>
+  text.split("\n").every((line, index) => !/^\s/.test(line) && (line !== "" || index === 0));
 
 function needsStyledText(node: TextNode): boolean {
   const { runs } = node;
