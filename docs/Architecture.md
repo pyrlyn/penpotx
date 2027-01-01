@@ -76,10 +76,41 @@ which validates untrusted input into an IR document. See [[IR]].
 The IR records design intent (explicit flex and grid layout, sizing, token and component
 references) instead of how one target renders it; [[research]] gives the reasoning.
 
+## From Penpot shapes to the IR
+
+[`packages/adapter-plugin-api`](../packages/adapter-plugin-api) turns the selection, or shapes
+passed to it such as one board, into an IR document. No plugin uses it yet; the emitter plugins
+will.
+
+```mermaid
+sequenceDiagram
+    participant Code as Plugin code
+    participant Penpot as Penpot Plugin API
+    participant UI as UI iframe
+    Code->>Penpot: readDesign(penpot)
+    Penpot-->>Code: shapes, token sets, components
+    Code->>Penpot: ImageData.data() and shape.export(), one at a time
+    Penpot-->>Code: image and SVG bytes
+    Code->>UI: sendDesign: { type: "design", design: { ir, assets, warnings } }
+    UI->>UI: parseDesignMessage (parseIr, and bytes for every asset)
+```
+
+- The adapter has no runtime dependency, so the plugin code stays small. Validation with zod runs
+  in the UI, in `parseDesignMessage`, because the message is untrusted there anyway.
+- Child positions are relative to the parent; path data is moved from page coordinates to the
+  node. A text is split into runs by halving every range that answers `"mixed"`.
+- Image fills keep their original bytes. A raw SVG shape is exported as SVG and an old image shape
+  as a PNG at scale 2; such a node has the outer box of the render and no styles of its own.
+- What the IR cannot carry becomes a warning with the shape id and the property: masks, stroke
+  caps, stroke widths per side, mirroring, text direction, mixed paragraph alignment, tokens that
+  are not in the file, and values outside the IR's limits. Hidden shadows and blurs change
+  nothing on screen and are left out without a warning. Prototype interactions, guides and export
+  presets are not read.
+
 ## Planned pipeline
 
 The following is the design in [AGENTS.md](../AGENTS.md), [plan.md](../plan.md) and [[research]].
-Only the IR box exists in code.
+Only the IR and the Plugin API adapter exist in code.
 
 ```mermaid
 flowchart LR

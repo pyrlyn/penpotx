@@ -9,8 +9,9 @@ tags:
 
 # IR reference
 
-The intermediate representation (IR) is the document format that the planned adapters produce
-and the planned emitters consume ([[Architecture#Planned pipeline]]). It is defined in
+The intermediate representation (IR) is the document format that the adapters produce (today
+[[Architecture#From Penpot shapes to the IR|the Plugin API adapter]]) and the planned emitters
+consume ([[Architecture#Planned pipeline]]). It is defined in
 [`packages/ir/src/schema.ts`](../packages/ir/src/schema.ts) as zod schemas; the TypeScript types
 are inferred from them. This note summarizes the schema; the source file is authoritative.
 
@@ -36,7 +37,7 @@ are inferred from them. This note summarizes the schema; the source file is auth
 | `group` | `children`. |
 | `rect` | Optional `radius` (four corners). |
 | `ellipse` | None. |
-| `path` | `d` (SVG path data), `fillRule`. |
+| `path` | `d` (SVG path data, relative to the node's top left corner), `fillRule`. |
 | `text` | `runs` (styled text runs), `align`, `verticalAlign`, `growType`. |
 | `image` | `asset` (an asset id), optional `radius`. |
 
@@ -46,7 +47,7 @@ the parent node), `rotation`, `opacity`, `blendMode`, optional `constraints`, op
 
 - **Paints** (`fills`, stroke paint, text run fills): `solid`, `linear-gradient`,
   `radial-gradient` or `image`. Colours are `#rrggbb`; opacity is a separate number from 0 to 1.
-  Gradient points are relative to the shape's box.
+  Gradient points are relative to the shape's box. Fills and strokes keep Penpot's order.
 - **Strokes**: a paint, `width`, `alignment` (`center`, `inner`, `outer`) and `style` (`solid`,
   `dotted`, `dashed`).
 - **Effects**: `drop-shadow`, `inner-shadow`, `layer-blur`, `background-blur`.
