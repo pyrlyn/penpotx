@@ -19,6 +19,8 @@ flowchart TD
     claude --> fflate["fflate"]
     shell --> zod["zod"]
     ir["packages/ir"] --> zod
+    adapter["packages/adapter-plugin-api"] --> ir
+    adapter --> zod
     ccp["apps/claude-code-plugin"]
 ```
 
@@ -37,7 +39,25 @@ The shared intermediate representation. Reference: [[IR]].
   fixtures in [`test/fixtures`](../packages/ir/test/fixtures) (a flex login card and a grid
   gallery).
 - Depends on: `zod`.
-- No other package imports it yet.
+- Used by: `packages/adapter-plugin-api`.
+
+## packages/adapter-plugin-api (`@penpotx/adapter-plugin-api`)
+
+Reads Penpot shapes through the Plugin API into an IR document. Data flow and rules:
+[[Architecture#From Penpot shapes to the IR]]. It has two entry points:
+
+| Import | Runs in | Contents |
+| --- | --- | --- |
+| `@penpotx/adapter-plugin-api` | Plugin code | `readDesign(api, shapes?)`, `sendDesign(ui, design)` and the types `Design`, `DesignAsset`, `DesignWarning`, `DesignMessage`. Imports only types, so it adds no dependency to the bundle. |
+| `@penpotx/adapter-plugin-api/message` | UI | `parseDesignMessage(message)`: validates the message, the IR document and the asset bytes. |
+
+- Sources: [`src/design.ts`](../packages/adapter-plugin-api/src/design.ts) walks the shapes;
+  `style.ts`, `layout.ts`, `text.ts`, `path.ts` and `reader.ts` read one part each.
+- A plugin needs the permissions `content:read` and `library:read`.
+- Tests: [`test/`](../packages/adapter-plugin-api/test) reads two fixture files (a flex login card
+  and a grid gallery) from a structural fake of the API and snapshots the validated IR and the
+  warnings.
+- Depends on: `@penpotx/ir`, `zod`; `@penpot/plugin-types` for types.
 
 ## packages/plugin-shell (`@penpotx/plugin-shell`)
 
@@ -96,13 +116,16 @@ The Claude Design handoff plugin. It exports a ZIP for manual upload to Claude D
   and `ToPlugin` messages.
 - [`src/ui/bundle.ts`](../apps/plugin-claude/src/ui/bundle.ts): `safeName`, `handoffZipName`,
   `handoffFiles`, `buildHandoffZip`.
+- [`src/ui/receive.ts`](../apps/plugin-claude/src/ui/receive.ts): `parseToUi` checks the fields
+  of a message from the plugin code before the UI uses them.
 - [`src/ui/main.ts`](../apps/plugin-claude/src/ui/main.ts): the prompt field, the export button
-  and status output.
+  and status output. Every end of an export, failed or not, enables the button again.
 - [`public/manifest.json`](../apps/plugin-claude/public/manifest.json): permissions
   `content:read`, `library:read`, `allow:downloads`.
 - Preview port: 4411.
 - Tests: [`test/`](../apps/plugin-claude/test) covers the ZIP entries and name sanitizing,
-  `collectBundle` against a fake API, and the manifest.
+  `collectBundle` against a fake API, the UI against a fake page (a download, a failing ZIP or
+  download, malformed messages), and the manifest.
 - Depends on: `@penpotx/plugin-shell`, `fflate`; `@penpot/plugin-types` for types.
 
 ## apps/claude-code-plugin (`@penpotx/claude-code-plugin`)

@@ -4,7 +4,7 @@ Penpot plugins sharing one TypeScript core: Slint, SwiftUI and WinUI code conver
 
 | # | Status | Priority | Complexity | Readiness | Agent |
 | --- | --- | --- | --- | --- | --- |
-| T3 | todo | P0 | 4 | 0% | |
+| T3 | in progress | P0 | 4 | 90% | Claude Code / claude-opus-5-6 |
 | T4 | todo | P1 | 4 | 0% | |
 | T5 | todo | P1 | 4 | 0% | |
 | T6 | todo | P1 | 4 | 0% | |
@@ -16,6 +16,8 @@ Penpot plugins sharing one TypeScript core: Slint, SwiftUI and WinUI code conver
 ### T3. Plugin API → IR adapter
 
 Runs in plugin code: walks the selection or a board, reads shapes, layout, tokens and components, exports image and SVG bytes with `shape.export`, and sends IR plus assets to the UI. Done when fixture Penpot files produce IR that passes the T2 schema, with snapshot tests of the IR.
+
+Left: run `readDesign` in a real Penpot. The fixtures are structural fakes of the Plugin API, so the coordinates of rotated shapes, the boxes of exported images and text ranges across paragraphs are not confirmed against the app.
 
 ### T4. Slint emitter and plugin
 
