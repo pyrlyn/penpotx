@@ -1,0 +1,9 @@
+curve strokes: The stroke of a path is drawn on its line
+curve strokes: A dashed stroke becomes solid
+clipped effects: Only the Skia renderer draws inner shadows and spread
+clipped effects: Only the first drop-shadow is kept
+clipped effects: The background-blur is left out
+two-sizes fontSize: The whole text takes the style of its longest run
+two-sizes lineHeight: The whole text takes the style of its longest run
+two-sizes lineHeight: Slint scales the line height of the font, so lines can be a little off
+outlined align: Justified text becomes left aligned

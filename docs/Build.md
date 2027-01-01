@@ -86,6 +86,11 @@ One group of tests is opt-in because it needs the network: with `PENPOTX_NETWORK
 [`apps/claude-code-plugin/test/plugin.test.ts`](../apps/claude-code-plugin/test/plugin.test.ts)
 also requests every Penpot page URL named by the skill and expects a status below 400.
 
+Another group needs a program: with `SLINT_VIEWER=/path/to/slint-viewer`,
+[`packages/emitter-slint/test/emit.test.ts`](../packages/emitter-slint/test/emit.test.ts) also
+compiles every generated file with `slint-viewer --check` and expects no diagnostic. Use version
+1.18 or later from the [Slint releases](https://github.com/slint-ui/slint/releases).
+
 ## Continuous integration
 
 [`ci.yml`](../.github/workflows/ci.yml) runs on every push to `main` and on pull requests:

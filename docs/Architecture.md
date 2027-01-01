@@ -107,10 +107,34 @@ sequenceDiagram
   nothing on screen and are left out without a warning. Prototype interactions, guides and export
   presets are not read.
 
+## From the IR to Slint
+
+[`packages/emitter-slint`](../packages/emitter-slint) turns a validated document into one
+`design.slint` and a list of the assets it loads. It is a pure function: no files, no clock.
+
+- Every top-level node becomes an exported component. Tokens become the global `Tokens`, and a
+  layer refers to one only if the token has the value that the layer shows.
+- The first instance of a component defines a Slint component. An instance that looks different is
+  written out, because the IR does not say what was changed in it.
+- A flex board becomes a `HorizontalLayout` or `VerticalLayout`, and a `FlexboxLayout` if it wraps
+  or runs backwards. A grid becomes a `GridLayout`; a child that does not fill its cell gets a
+  rectangle around it, so that it keeps its size and alignment.
+- A board without a layout places its children by `x` and `y`. Constraints become bindings to the
+  size of the parent.
+- More than one fill or stroke becomes a stack of rectangles. A linear gradient is converted from
+  Penpot's stretched unit square to the angle and the stops that Slint uses, without a loss.
+- A text with several styles becomes a `StyledText` if only weight, slant, colour or decoration
+  differ. Otherwise the whole text takes the style of its longest run.
+- What Slint cannot show becomes a warning with the node and the property: dashed strokes, blurs,
+  blend modes, elliptical gradients, second shadows, percent and automatic grid tracks, and others.
+  The test snapshots list them.
+- Names and texts come from the Penpot file. They are escaped, so that none can end a string, a
+  comment or a Markdown marker.
+
 ## Planned pipeline
 
 The following is the design in [AGENTS.md](../AGENTS.md), [plan.md](../plan.md) and [[research]].
-Only the IR and the Plugin API adapter exist in code.
+The IR, the Plugin API adapter and the Slint emitter exist in code.
 
 ```mermaid
 flowchart LR

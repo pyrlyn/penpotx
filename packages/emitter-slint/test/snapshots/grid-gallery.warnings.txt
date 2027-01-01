@@ -1,0 +1,5 @@
+hero fills: An elliptical gradient becomes a circle
+badge strokes: A dashed stroke becomes solid
+badge blendMode: The blend mode multiply is left out
+badge effects: The layer-blur is left out
+gallery layout: Slint sizes the percent and auto tracks of a grid by their content

@@ -32,14 +32,16 @@ What exists in the repository today:
 What is planned and has no code yet ([plan.md](../plan.md), [roadmap.md](../roadmap.md)):
 
 - T3: the adapter from the live Penpot Plugin API to the IR.
-- T4, T5, T6: the Slint, SwiftUI and WinUI 3 XAML emitters and their plugins.
+- T4, T5, T6: the plugin of the Slint emitter, and the SwiftUI and WinUI 3 XAML emitters with
+  their plugins.
 - T8: redesign with Claude through the Claude Messages API, with output constrained to the IR
   schema.
 - Roadmap: a `.penpot` binfile adapter and CLI, an Electron desktop app, per-target validation in
   CI, and a live Slint preview.
 
 > [!note]
-> No converter exists yet. Nothing in the repository produces Slint, SwiftUI or XAML output, and
+> No converter can be installed yet. [`packages/emitter-slint`](../packages/emitter-slint) writes
+> Slint code, but no plugin uses it. Nothing produces SwiftUI or XAML output, and
 > nothing calls the Claude API. The IR package is used only by its own tests so far.
 
 ## Relation to other projects
