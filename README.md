@@ -10,7 +10,7 @@ Penpot plugins that turn designs into native UI code and connect Penpot to Claud
 - **CLI** — the same converters without a browser, reading `.penpot` files.
 - **Desktop** — an optional Electron app that bundles the plugins and adds what a browser plugin cannot do: saving projects to disk, running local compilers to check generated code, storing the API key in the OS keychain.
 
-Status: research done (see `research.md`); workspace scaffold done, converters not started.
+Status: research done (see `research.md`); workspace scaffold and Slint emitter done, no converter plugin yet.
 
 ## Development
 

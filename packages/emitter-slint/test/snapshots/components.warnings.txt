@@ -1,0 +1,5 @@
+ tokens: Token lift has no counterpart; its value is used
+ tokens: Token relative has no counterpart; its value is used
+changed component: The instance differs from the first FormsButton1E and is written out
+other fill: Token color.primary has another value than the layer; the value is used
+other component: The instance differs from the first FormsButton1E and is written out

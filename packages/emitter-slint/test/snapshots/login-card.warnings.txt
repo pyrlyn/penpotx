@@ -1,0 +1,1 @@
+sign-in fills: Token color.primary is a colour and the layer has a gradient; the gradient is used

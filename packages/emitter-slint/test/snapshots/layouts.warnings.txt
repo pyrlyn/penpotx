@@ -1,0 +1,2 @@
+unseen hidden: A hidden layer in a layout is left out
+c layoutChild: The child keeps its size and does not fill the line

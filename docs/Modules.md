@@ -20,6 +20,7 @@ flowchart TD
     ir["packages/ir"] --> zod
     adapter["packages/adapter-plugin-api"] --> ir
     adapter --> zod
+    slint["packages/emitter-slint"] --> ir
     ccp["apps/claude-code-plugin"]
 ```
 
@@ -57,6 +58,20 @@ Reads Penpot shapes through the Plugin API into an IR document. Data flow and ru
   and a grid gallery) from a structural fake of the API and snapshots the validated IR and the
   warnings.
 - Depends on: `@penpotx/ir`, `zod`; `@penpot/plugin-types` for types.
+
+## packages/emitter-slint (`@penpotx/emitter-slint`)
+
+Writes an IR document as Slint code. What becomes what: [[Architecture#From the IR to Slint]].
+
+- Entry point: `emitSlint(document)` returns an `EmitResult`, the type in `@penpotx/ir` that every
+  emitter returns: files (code, or the id of the asset whose bytes go there) and warnings.
+- Sources: [`src/index.ts`](../packages/emitter-slint/src/index.ts) walks the nodes; `layout.ts`,
+  `shape.ts`, `text.ts`, `paint.ts` and `tokens.ts` write one part each; `syntax.ts` prints
+  elements, literals and names.
+- Tests: [`test/`](../packages/emitter-slint/test) compares the code and the warnings of five
+  documents with files in `test/snapshots`, and checks gradients and hostile names. An opt-in test
+  compiles the code ([[Build#Tests]]).
+- Depends on: `@penpotx/ir`.
 
 ## packages/plugin-shell (`@penpotx/plugin-shell`)
 

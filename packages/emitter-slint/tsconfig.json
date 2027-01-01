@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // No DOM: the emitter is pure and also runs in a command line tool.
+    "lib": ["es2023"],
+    "types": ["node"]
+  },
+  "include": ["src", "test"]
+}

@@ -5,7 +5,7 @@ Penpot plugins sharing one TypeScript core: Slint, SwiftUI and WinUI code conver
 | # | Status | Priority | Complexity | Readiness | Agent |
 | --- | --- | --- | --- | --- | --- |
 | T3 | in progress | P0 | 4 | 90% | Claude Code / claude-opus-5-6 |
-| T4 | todo | P1 | 4 | 0% | |
+| T4 | in progress | P1 | 4 | 60% | Claude Code / claude-opus-5-6 |
 | T5 | todo | P1 | 4 | 0% | |
 | T6 | todo | P1 | 4 | 0% | |
 | T7 | in progress | P1 | 3 | 90% | Claude Code / claude-opus-5-5 |
@@ -22,6 +22,8 @@ Left: run `readDesign` in a real Penpot. The fixtures are structural fakes of th
 ### T4. Slint emitter and plugin
 
 Pure emitter IR → `.slint` (FlexboxLayout / Grid / absolute, Rectangle, Text / StyledText, Path, Image, `export global` tokens, components) with fidelity warnings, and a thin plugin that downloads the result. Done when snapshot tests pass and generated files from fixtures pass `slint-viewer --check`.
+
+Done so far: the emitter, `packages/emitter-slint`; its files pass the check. Left: the plugin.
 
 ### T5. SwiftUI emitter and plugin
 
