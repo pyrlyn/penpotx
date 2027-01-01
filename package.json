@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "pnpm -r build",
+    "serve": "pnpm build && node packages/plugin-host/src/cli.ts serve",
     "fmt": "oxfmt \"**/*.{ts,json,html}\"",
     "fmt:check": "oxfmt --check \"**/*.{ts,json,html}\"",
     "lint": "oxlint --deny-warnings",

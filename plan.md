@@ -11,7 +11,7 @@ Penpot plugins sharing one TypeScript core: Slint, SwiftUI and WinUI code conver
 | T7 | in progress | P1 | 3 | 90% | Claude Code / claude-opus-5-5 |
 | T8 | todo | P2 | 4 | 0% | |
 | T9 | in progress | P1 | 2 | 90% | Claude Code / claude-opus-5-5 |
-| T10 | todo | P1 | 2 | 0% | |
+| T10 | in progress | P1 | 2 | 80% | Claude Code / claude-opus-5-6 |
 
 ### T3. Plugin API → IR adapter
 
@@ -60,6 +60,8 @@ Plan:
 Two ways to serve every `apps/plugin-*`:
 
 1. **Local server.** One command serves the built plugins from `localhost`, plain http by default; `--https` switches to https with a locally trusted certificate from mkcert (Let's Encrypt and certbot do not issue certificates for `localhost`: https://letsencrypt.org/docs/certificates-for-localhost/). For the user's own Chrome, which asks for Local Network Access either way.
-2. **GitHub Pages.** CI builds the plugins and publishes them, so they install from a public https manifest URL. The Claude desktop built-in browser blocks requests from design.penpot.app to local addresses (`ERR_BLOCKED_BY_CLIENT`) whatever the scheme, so only hosted plugins work there; `/penpotx:penpot` (T9) then lists their URLs. Needs a public GitHub repository, created only after the creator confirms its owner and name.
+2. **GitHub Pages.** CI builds the plugins and publishes them, so they install from a public https manifest URL. The Claude desktop built-in browser blocks requests from design.penpot.app to local addresses (`ERR_BLOCKED_BY_CLIENT`) whatever the scheme, so only hosted plugins work there; `/penpotx:penpot` (T9) then lists their URLs. The website of this repository is on Pages already, so the plugins are a part of it.
 
 Done when each plugin's manifest installs in Penpot from the local server (http and `--https`) in Chrome and from Pages in the built-in browser.
+
+Done so far: `pnpm serve [--https]`, the plugins under `/plugins/<name>/` on the website, and tests that load every plugin from both places as Penpot does. Left: the first deployment from `main`, then installing each plugin in a signed-in Penpot, from the local server in Chrome and from the website in the built-in browser.

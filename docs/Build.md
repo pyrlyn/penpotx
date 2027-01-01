@@ -43,6 +43,7 @@ root.
 | --- | --- |
 | `pnpm check` | `fmt:check`, `lint`, `typecheck` and `test`, in that order. |
 | `pnpm build` | `pnpm -r build`: builds every package that has a `build` script (the two Penpot plugins). |
+| `pnpm serve` | Builds the plugins and serves all of them from `http://localhost:4400`; with `--https` over https. |
 | `pnpm fmt` | Formats `**/*.{ts,json,html}` with oxfmt. |
 | `pnpm fmt:check` | Checks formatting without writing. |
 | `pnpm lint` | `oxlint --deny-warnings`. |
@@ -67,7 +68,14 @@ pnpm --filter @penpotx/plugin-hello preview
 ```
 
 `preview` serves `dist/` with CORS headers on a fixed port: 4410 for `plugin-hello`, 4411 for
-`plugin-claude`. See [[Usage#Loading a plugin in Penpot]].
+`plugin-claude`. To serve all plugins at once see [[Usage#Installing a plugin in Penpot]].
+
+## Publishing the plugins
+
+The website workflow publishes the plugins. `node website/build.mjs` builds the pages, and
+[`website/plugins.mjs`](../website/plugins.mjs) then builds the plugins and copies them to
+`website/dist/plugins/<name>/`. The build stops if a page of the website already has that path. A
+push to `main` that changes a plugin, a package or the website deploys all of it.
 
 ## Tests
 
