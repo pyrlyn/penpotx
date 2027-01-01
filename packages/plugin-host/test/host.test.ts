@@ -194,7 +194,7 @@ describe("localCertificate", () => {
 describe("the command line", () => {
   const cli = fileURLToPath(new URL("../src/cli.ts", import.meta.url));
 
-  it.each([[["serve", "--port", "0"]], [["serve", "extra"]], [["collect"]], [[]]])(
+  it.each([[["serve", "--port", "0"]], [["serve", "extra"]], [["collect", "elsewhere"]], [[]]])(
     "refuses %j",
     async (args) => {
       await expect(run(process.execPath, [cli, ...args])).rejects.toMatchObject({ code: 1 });

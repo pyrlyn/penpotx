@@ -1,6 +1,6 @@
 // Builds the Penpot plugins and puts them next to the pages of the website, so that they install
 // from a public https address. GitHub Pages serves one site per repository.
-import { existsSync, readFileSync } from "node:fs";
+import { cpSync, existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 
@@ -18,5 +18,6 @@ export function publishPlugins(repoDir, targetDir) {
   // The website workflow sets up Node.js only.
   run("npx", "--yes", packageManager, "install", "--frozen-lockfile", "--ignore-scripts");
   run("npx", "--yes", packageManager, "build");
-  run(process.execPath, "packages/plugin-host/src/cli.ts", "collect", targetDir);
+  run(process.execPath, "packages/plugin-host/src/cli.ts", "collect");
+  cpSync(path.join(repoDir, "dist/plugins"), targetDir, { recursive: true });
 }

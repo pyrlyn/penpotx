@@ -6,13 +6,14 @@ import { servePlugins } from "./serve.ts";
 
 const USAGE = `Usage:
   cli.ts serve [--https] [--port <number>]  serve the built plugins from localhost
-  cli.ts collect <folder>                   copy the built plugins to a folder for a web host`;
+  cli.ts collect                            copy the built plugins to dist/plugins`;
 
 const repository = resolve(import.meta.dirname, "../../..");
 const apps = join(repository, "apps");
+/** Replaced on every run, so no option can name another folder. */
+const root = join(repository, "dist/plugins");
 
 async function serve(https: boolean, port: number): Promise<void> {
-  const root = join(repository, "dist/plugins");
   const names = await collectPlugins(apps, root);
   const certificate = https ? await localCertificate() : undefined;
   await servePlugins({ root, port, ...(certificate && { certificate }) });
@@ -29,16 +30,16 @@ async function main(): Promise<void> {
       port: { type: "string", default: "4400" },
     },
   });
-  const [command, folder, ...rest] = positionals;
+  const [command, ...rest] = positionals;
   const port = Number(values.port);
-  if (command === "serve" && folder === undefined) {
+  if (command === "serve" && rest.length === 0) {
     if (!Number.isInteger(port) || port < 1 || port > 65_535) {
       throw new Error(`--port: ${values.port} is not a port`);
     }
     await serve(values.https, port);
-  } else if (command === "collect" && folder !== undefined && rest.length === 0) {
-    const names = await collectPlugins(apps, resolve(folder));
-    console.log(`Copied ${names.length} plugins to ${folder}: ${names.join(", ")}`);
+  } else if (command === "collect" && rest.length === 0) {
+    const names = await collectPlugins(apps, root);
+    console.log(`Copied ${names.length} plugins to ${root}: ${names.join(", ")}`);
   } else {
     throw new Error(USAGE);
   }
