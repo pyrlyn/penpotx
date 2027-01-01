@@ -7,6 +7,7 @@
 | mise | brew, then `mise install` | Pinned tool versions (`mise.toml`) | https://github.com/jdx/mise |
 | Node.js | mise | Runs the build, tests and tools | https://github.com/nodejs/node |
 | pnpm | mise | Package manager and workspace runner | https://github.com/pnpm/pnpm |
+| mkcert | mise, then `mkcert -install` once | Locally trusted certificate for `pnpm serve --https` | https://github.com/FiloSottile/mkcert |
 | slint-viewer | [Slint releases](https://github.com/slint-ui/slint/releases), 1.18 or later | Optional: compiles the generated Slint code in the tests (`SLINT_VIEWER`) | https://github.com/slint-ui/slint |
 
 ## npm

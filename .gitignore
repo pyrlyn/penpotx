@@ -3,3 +3,4 @@ dist/
 .DS_Store
 .obsidian/workspace*.json
 .obsidian/cache
+ci/cue/.deps/

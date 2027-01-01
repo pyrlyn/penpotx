@@ -54,7 +54,7 @@ Examples:
 
 ## Penpot plugins
 
-Penpot plugins install from a manifest URL in Penpot's Plugin Manager (Ctrl+Alt+P, ⌘⌥P on macOS). Installing one adds it to the user's Penpot profile, so ask before installing any plugin, naming its manifest URL. The built-in browser blocks requests from a Penpot site to `localhost` (`net::ERR_BLOCKED_BY_CLIENT`), so a plugin served from a local dev server cannot be installed in this pane: use one served over https, or install the local one in the user's own Chrome.
+Penpot plugins install from a manifest URL in Penpot's Plugin Manager (Ctrl+Alt+P, ⌘⌥P on macOS). Installing one adds it to the user's Penpot profile, so ask before installing any plugin, naming its manifest URL. The built-in browser blocks requests from a Penpot site to `localhost` (`net::ERR_BLOCKED_BY_CLIENT`), so a plugin served from a local dev server cannot be installed in this pane: use one served over https, or install the local one in the user's own Chrome. The penpotx plugins are served at `https://penpotx.pyrlyn.dev/plugins/claude/manifest.json` and `https://penpotx.pyrlyn.dev/plugins/hello/manifest.json`.
 
 ## When the built-in browser is not available
 

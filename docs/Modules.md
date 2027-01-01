@@ -15,6 +15,7 @@ TypeScript sources directly (`exports` points at `src/*.ts`); there is no librar
 flowchart TD
     hello["apps/plugin-hello"] --> shell["packages/plugin-shell"]
     claude["apps/plugin-claude"] --> shell
+    host["packages/plugin-host"] --> shell
     claude --> fflate["fflate"]
     shell --> zod["zod"]
     ir["packages/ir"] --> zod
@@ -88,6 +89,23 @@ What every Penpot plugin in the workspace shares. It has three entry points:
   `plugin.js` is the only output and contains no `import` or `export`.
 - Depends on: `zod`; `vite` as a peer dependency.
 
+## packages/plugin-host (`@penpotx/plugin-host`)
+
+Serves the built plugins, from `localhost` or as a part of the website.
+
+- [`src/cli.ts`](../packages/plugin-host/src/cli.ts): `serve [--https] [--port <number>]`, behind
+  `pnpm serve`, and `collect <folder>`, used by the website build.
+- [`src/collect.ts`](../packages/plugin-host/src/collect.ts): `collectPlugins` copies the build of
+  every `apps/plugin-*` to one folder each, after it has checked the manifest and its files.
+- [`src/serve.ts`](../packages/plugin-host/src/serve.ts): `servePlugins` starts Vite's preview
+  server on that folder, with CORS headers.
+- [`src/certificate.ts`](../packages/plugin-host/src/certificate.ts): `localCertificate` asks
+  mkcert for a certificate for `localhost`.
+- Tests: [`test/host.test.ts`](../packages/plugin-host/test/host.test.ts) builds every plugin and
+  loads it over http, over https and from a folder inside a website, as Penpot does. It makes its
+  https certificate with `openssl`.
+- Depends on: `@penpotx/plugin-shell`; `vite` as a peer dependency.
+
 ## apps/plugin-hello (`@penpotx/plugin-hello`)
 
 An empty plugin that checks the shell builds and loads in Penpot.
@@ -113,13 +131,16 @@ The Claude Design handoff plugin. It exports a ZIP for manual upload to Claude D
   and `ToPlugin` messages.
 - [`src/ui/bundle.ts`](../apps/plugin-claude/src/ui/bundle.ts): `safeName`, `handoffZipName`,
   `handoffFiles`, `buildHandoffZip`.
+- [`src/ui/receive.ts`](../apps/plugin-claude/src/ui/receive.ts): `parseToUi` checks the fields
+  of a message from the plugin code before the UI uses them.
 - [`src/ui/main.ts`](../apps/plugin-claude/src/ui/main.ts): the prompt field, the export button
-  and status output.
+  and status output. Every end of an export, failed or not, enables the button again.
 - [`public/manifest.json`](../apps/plugin-claude/public/manifest.json): permissions
   `content:read`, `library:read`, `allow:downloads`.
 - Preview port: 4411.
 - Tests: [`test/`](../apps/plugin-claude/test) covers the ZIP entries and name sanitizing,
-  `collectBundle` against a fake API, and the manifest.
+  `collectBundle` against a fake API, the UI against a fake page (a download, a failing ZIP or
+  download, malformed messages), and the manifest.
 - Depends on: `@penpotx/plugin-shell`, `fflate`; `@penpot/plugin-types` for types.
 
 ## apps/claude-code-plugin (`@penpotx/claude-code-plugin`)

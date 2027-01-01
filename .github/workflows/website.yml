@@ -5,6 +5,11 @@ on:
     branches:
       - main
     paths:
+      # The website carries the built Penpot plugins (website/plugins.mjs).
+      - "apps/plugin-*/**"
+      - "packages/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
       - "website/**"
       - "docs/**"
       - "README.md"

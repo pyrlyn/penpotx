@@ -5,6 +5,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
+import { publishPlugins } from "./plugins.mjs";
 
 const websiteDir = path.dirname(fileURLToPath(import.meta.url));
 const repoDir = path.resolve(websiteDir, "..");
@@ -110,4 +111,5 @@ const built = spawnSync(process.execPath, [path.join(cache, "build.mjs")], {
   stdio: "inherit",
   env: { ...process.env, PYRLYN_SITE_ROOT: repoDir },
 });
-process.exit(built.status ?? 1);
+if (built.status !== 0) process.exit(built.status ?? 1);
+publishPlugins(repoDir, path.join(websiteDir, "dist", "plugins"));
